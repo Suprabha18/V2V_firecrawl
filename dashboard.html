@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voice2Vision</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: #111827;
+            color: white;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #9ca3af;
+            margin-bottom: 40px;
+        }
+
+        button {
+            width: 280px;
+            padding: 18px;
+            margin: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .normal {
+            background: #2563eb;
+            color: white;
+        }
+
+        .fullscreen {
+            background: #7c3aed;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Voice2Vision</h1>
+
+    <p>AI-Powered Speech-to-Image Visual Assistant</p>
+
+    <button
+        class="normal"
+        onclick="window.location.href='/normal'">
+        NORMAL MODE
+    </button>
+
+    <button
+        class="fullscreen"
+        onclick="window.location.href='/fullscreen'">
+        FULL SCREEN MODE
+    </button>
+
+</div>
+
+</body>
+</html>

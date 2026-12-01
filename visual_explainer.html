@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Voice2Vision — Full Screen Mode</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+
+            background:
+                radial-gradient(
+                    circle at top,
+                    #102b50 0%,
+                    #071426 35%,
+                    #030914 75%,
+                    #02050b 100%
+                );
+
+            color: #ffffff;
+
+            font-family:
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+
+        /* =====================================================
+           MAIN APP
+        ===================================================== */
+
+        .app {
+            width: 100%;
+            min-height: 100vh;
+
+            padding:
+                30px
+                40px
+                40px;
+
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .header {
+            text-align: center;
+
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 34px;
+
+            font-weight: 700;
+
+            letter-spacing: 4px;
+
+            color: #ffffff;
+
+            text-shadow:
+                0 0 18px
+                rgba(38, 145, 255, 0.45);
+        }
+
+        .header .subtitle {
+            margin-top: 7px;
+
+            color: #8faed0;
+
+            font-size: 13px;
+
+            letter-spacing: 1.5px;
+        }
+
+
+        /* =====================================================
+           CONTROL
+        ===================================================== */
+
+        .control-panel {
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            margin-bottom: 15px;
+        }
+
+        .activate-button {
+            min-width: 220px;
+
+            padding:
+                13px
+                30px;
+
+            border:
+                1px solid
+                #238cff;
+
+            border-radius: 10px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #1266b5,
+                    #084078
+                );
+
+            color: white;
+
+            font-size: 15px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.5px;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 0 22px
+                rgba(0, 132, 255, 0.30);
+
+            transition:
+                transform 0.15s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .activate-button:hover {
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 0 30px
+                rgba(0, 145, 255, 0.50);
+        }
+
+        .activate-button:active {
+            transform: scale(0.98);
+        }
+
+        .activate-button.active {
+            background:
+                linear-gradient(
+                    135deg,
+                    #087fbe,
+                    #07527d
+                );
+
+            border-color:
+                #39b9ff;
+
+            box-shadow:
+                0 0 30px
+                rgba(0, 174, 255, 0.50);
+        }
+
+
+        /* =====================================================
+           STATUS
+        ===================================================== */
+
+        .status-container {
+            display: flex;
+
+            justify-content: center;
+
+            margin-bottom: 22px;
+        }
+
+        .status {
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            padding:
+                8px
+                18px;
+
+            border-radius: 30px;
+
+            background:
+                rgba(7, 30, 56, 0.85);
+
+            border:
+                1px solid
+                #164a7b;
+
+            color: #91b9df;
+
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+
+            border-radius: 50%;
+
+            background: #64748b;
+        }
+
+        .status.active .status-dot {
+            background: #22aaff;
+
+            box-shadow:
+                0 0 12px
+                #159fff;
+        }
+
+        .status.listening .status-dot {
+            background: #00d9ff;
+
+            box-shadow:
+                0 0 15px
+                #00d9ff;
+
+            animation:
+                pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.5);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+        }
+
+
+        /* =====================================================
+           HORIZONTAL PIPELINE
+        ===================================================== */
+
+        .pipeline {
+            width: 100%;
+
+            display: grid;
+
+            grid-template-columns:
+                1fr
+                1fr
+                1fr;
+
+            gap: 18px;
+
+            margin-bottom: 22px;
+        }
+
+
+        .pipeline-card {
+            min-height: 145px;
+
+            padding:
+                20px;
+
+            border-radius: 14px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(13, 38, 68, 0.94),
+                    rgba(5, 18, 34, 0.94)
+                );
+
+            border:
+                1px solid
+                #174d7d;
+
+            box-shadow:
+                inset
+                0 1px 0
+                rgba(255,255,255,0.03),
+
+                0 10px 30px
+                rgba(0,0,0,0.22);
+        }
+
+
+        .card-label {
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            margin-bottom: 15px;
+
+            color: #66bfff;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.5px;
+
+            text-transform: uppercase;
+        }
+
+
+        .card-number {
+            width: 24px;
+            height: 24px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+
+            background:
+                #0b5b9c;
+
+            color: white;
+
+            font-size: 11px;
+        }
+
+
+        .card-content {
+            color: #d9e9f8;
+
+            font-size: 17px;
+
+            line-height: 1.55;
+
+            word-break: break-word;
+        }
+
+
+        .empty-text {
+            color: #536d88;
+
+            font-style: italic;
+
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           LISTENING BARS
+        ===================================================== */
+
+        .listening-bars {
+            display: none;
+
+            align-items: flex-end;
+
+            gap: 4px;
+
+            height: 22px;
+
+            margin-top: 10px;
+        }
+
+        .listening-bars.visible {
+            display: flex;
+        }
+
+        .listening-bars span {
+            width: 4px;
+
+            border-radius: 4px;
+
+            background: #20aaff;
+
+            animation:
+                soundbar
+                0.8s
+                infinite
+                ease-in-out;
+        }
+
+        .listening-bars span:nth-child(1) {
+            height: 8px;
+        }
+
+        .listening-bars span:nth-child(2) {
+            height: 18px;
+
+            animation-delay:
+                0.1s;
+        }
+
+        .listening-bars span:nth-child(3) {
+            height: 12px;
+
+            animation-delay:
+                0.2s;
+        }
+
+        .listening-bars span:nth-child(4) {
+            height: 22px;
+
+            animation-delay:
+                0.3s;
+        }
+
+        .listening-bars span:nth-child(5) {
+            height: 14px;
+
+            animation-delay:
+                0.4s;
+        }
+
+        @keyframes soundbar {
+
+            0%,
+            100% {
+                transform:
+                    scaleY(0.5);
+            }
+
+            50% {
+                transform:
+                    scaleY(1);
+            }
+
+        }
+
+
+        /* =====================================================
+           VISUALIZED CONCEPT
+        ===================================================== */
+
+        .visual-section {
+            width: 100%;
+
+            display: grid;
+
+            grid-template-columns:
+                0.8fr
+                1.2fr;
+
+            gap: 20px;
+        }
+
+
+        /* =====================================================
+           VISUAL CARD
+        ===================================================== */
+
+        .visual-card {
+
+            min-height: 260px;
+
+            border-radius: 15px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(12, 35, 62, 0.96),
+                    rgba(4, 16, 30, 0.96)
+                );
+
+            border:
+                1px solid
+                #185487;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 15px 40px
+                rgba(0,0,0,0.25);
+        }
+
+
+        .visual-card-header {
+
+            padding:
+                15px
+                20px;
+
+            border-bottom:
+                1px solid
+                #153f65;
+
+            color:
+                #65bdff;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.5px;
+        }
+
+
+        .visual-query {
+
+            padding:
+                25px
+                20px;
+
+            font-size: 27px;
+
+            font-weight: 700;
+
+            color: white;
+
+            text-align: center;
+
+            min-height: 200px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+        }
+
+
+        .visual-query span {
+
+            color:
+                #29aaff;
+
+            text-shadow:
+                0 0 18px
+                rgba(41, 170, 255, 0.35);
+        }
+
+
+        /* =====================================================
+           EXPLANATION
+        ===================================================== */
+
+        .explanation-card {
+
+            min-height: 260px;
+
+            padding:
+                22px;
+
+            border-radius: 15px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(12, 35, 62, 0.96),
+                    rgba(4, 16, 30, 0.96)
+                );
+
+            border:
+                1px solid
+                #185487;
+
+            box-shadow:
+                0 15px 40px
+                rgba(0,0,0,0.25);
+        }
+
+
+        .explanation-title {
+
+            color:
+                #5dbaff;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.5px;
+
+            margin-bottom: 12px;
+        }
+
+
+        .explanation {
+
+            color:
+                #dceaf7;
+
+            font-size: 14px;
+
+            line-height: 1.65;
+
+            margin-bottom: 18px;
+        }
+
+
+        .points-title {
+
+            color:
+                #5dbaff;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.5px;
+
+            margin-bottom: 9px;
+        }
+
+
+        .points {
+            list-style: none;
+        }
+
+
+        .points li {
+
+            position: relative;
+
+            padding-left: 18px;
+
+            margin-bottom: 7px;
+
+            color:
+                #b9cee2;
+
+            font-size: 13px;
+
+            line-height: 1.45;
+        }
+
+
+        .points li::before {
+
+            content:
+                "•";
+
+            position: absolute;
+
+            left: 0;
+
+            color:
+                #1ea7ff;
+
+            font-size: 18px;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        .footer {
+
+            text-align: center;
+
+            margin-top: 20px;
+
+            padding-top: 15px;
+
+            color:
+                #405b75;
+
+            font-size: 11px;
+
+            letter-spacing: 1px;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 900px) {
+
+            .app {
+                padding:
+                    25px
+                    20px
+                    30px;
+            }
+
+            .pipeline {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
+            .visual-section {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
+        }
+
+
+        @media (max-width: 600px) {
+
+            .header h1 {
+                font-size: 25px;
+            }
+
+            .header .subtitle {
+                font-size: 11px;
+            }
+
+            .card-content {
+                font-size: 15px;
+            }
+
+            .visual-query {
+                font-size: 23px;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="app">
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="header">
+
+        <h1>
+            FULL SCREEN MODE
+        </h1>
+
+        <div class="subtitle">
+            VOICE2VISION — HANDS-FREE VISUAL EXPLAINER
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         ACTIVATION
+    ====================================================== -->
+
+    <div class="control-panel">
+
+        <button
+            id="activateButton"
+            class="activate-button"
+        >
+            ACTIVATE
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         STATUS
+    ====================================================== -->
+
+    <div class="status-container">
+
+        <div
+            id="status"
+            class="status"
+        >
+
+            <div
+                id="statusDot"
+                class="status-dot"
+            ></div>
+
+            <span id="statusText">
+                Ready — microphone is inactive.
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         MAIN HORIZONTAL PIPELINE
+
+         01 = Everything user says
+         02 = Important concept extracted
+         03 = One visualized concept
+    ====================================================== -->
+
+    <section class="pipeline">
+
+
+        <!-- =================================================
+             WORDS SPOKEN
+        ================================================== -->
+
+        <div class="pipeline-card">
+
+            <div class="card-label">
+
+                <div class="card-number">
+                    01
+                </div>
+
+                WORDS SPOKEN
+
+            </div>
+
+            <div
+                id="heardText"
+                class="card-content"
+            >
+
+                <span class="empty-text">
+                    Waiting for speech...
+                </span>
+
+            </div>
+
+            <div
+                id="listeningBars"
+                class="listening-bars"
+            >
+
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             IMPORTANT / TRANSCRIBED CONCEPT
+        ================================================== -->
+
+        <div class="pipeline-card">
+
+            <div class="card-label">
+
+                <div class="card-number">
+                    02
+                </div>
+
+                IMPORTANT CONCEPT
+
+            </div>
+
+            <div
+                id="transcriptionText"
+                class="card-content"
+            >
+
+                <span class="empty-text">
+                    Waiting for important concept...
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             ONE VISUALIZED CONCEPT
+        ================================================== -->
+
+        <div class="pipeline-card">
+
+            <div class="card-label">
+
+                <div class="card-number">
+                    03
+                </div>
+
+                VISUALIZED
+
+            </div>
+
+            <div
+                id="topicText"
+                class="card-content"
+            >
+
+                <span class="empty-text">
+                    Waiting for visual concept...
+                </span>
+
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- =====================================================
+         VISUAL + EXPLANATION
+    ====================================================== -->
+
+    <section class="visual-section">
+
+
+        <!-- =================================================
+             VISUAL CONCEPT
+        ================================================== -->
+
+        <div class="visual-card">
+
+            <div class="visual-card-header">
+
+                VISUALIZED CONCEPT
+
+            </div>
+
+            <div
+                id="queryText"
+                class="visual-query"
+            >
+
+                <span>
+                    Waiting...
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             EXPLANATION
+        ================================================== -->
+
+        <div class="explanation-card">
+
+            <div class="explanation-title">
+
+                UNDERSTANDING THE CONCEPT
+
+            </div>
+
+            <div
+                id="explanationText"
+                class="explanation"
+            >
+
+                The explanation of the visualized
+                concept will appear here after
+                Voice2Vision processes your speech.
+
+            </div>
+
+
+            <div class="points-title">
+
+                KEY POINTS
+
+            </div>
+
+            <ul
+                id="pointsList"
+                class="points"
+            >
+
+                <li>
+                    Waiting for a visual concept.
+                </li>
+
+            </ul>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer class="footer">
+
+        VOICE2VISION • SPEECH → UNDERSTANDING → VISUALIZATION
+
+    </footer>
+
+
+</div>
+
+
+<script>
+
+
+    /* ========================================================
+       DOM ELEMENTS
+    ======================================================== */
+
+    const activateButton =
+        document.getElementById(
+            "activateButton"
+        );
+
+    const status =
+        document.getElementById(
+            "status"
+        );
+
+    const statusText =
+        document.getElementById(
+            "statusText"
+        );
+
+    const heardText =
+        document.getElementById(
+            "heardText"
+        );
+
+    const transcriptionText =
+        document.getElementById(
+            "transcriptionText"
+        );
+
+    const topicText =
+        document.getElementById(
+            "topicText"
+        );
+
+    const queryText =
+        document.getElementById(
+            "queryText"
+        );
+
+    const explanationText =
+        document.getElementById(
+            "explanationText"
+        );
+
+    const pointsList =
+        document.getElementById(
+            "pointsList"
+        );
+
+    const listeningBars =
+        document.getElementById(
+            "listeningBars"
+        );
+
+
+    /* ========================================================
+       ACTIVE UI
+    ======================================================== */
+
+    function setActiveUI(active) {
+
+        if (active) {
+
+            activateButton.textContent =
+                "DEACTIVATE";
+
+            activateButton.classList.add(
+                "active"
+            );
+
+            status.classList.add(
+                "active"
+            );
+
+        } else {
+
+            activateButton.textContent =
+                "ACTIVATE";
+
+            activateButton.classList.remove(
+                "active"
+            );
+
+            status.classList.remove(
+                "active"
+            );
+
+            status.classList.remove(
+                "listening"
+            );
+
+            listeningBars.classList.remove(
+                "visible"
+            );
+
+        }
+
+    }
+
+
+    /* ========================================================
+       LISTENING UI
+    ======================================================== */
+
+    function setListeningUI() {
+
+        status.classList.add(
+            "active"
+        );
+
+        status.classList.add(
+            "listening"
+        );
+
+        statusText.textContent =
+            "Listening... Now speak.";
+
+        listeningBars.classList.add(
+            "visible"
+        );
+
+    }
+
+
+    /* ========================================================
+       INACTIVE UI
+    ======================================================== */
+
+    function setInactiveUI() {
+
+        status.classList.remove(
+            "active"
+        );
+
+        status.classList.remove(
+            "listening"
+        );
+
+        statusText.textContent =
+            "Ready — microphone is inactive.";
+
+        listeningBars.classList.remove(
+            "visible"
+        );
+
+    }
+
+
+    /* ========================================================
+       WORDS SPOKEN
+
+       IMPORTANT:
+       This field displays the complete speech returned
+       by the backend.
+    ======================================================== */
+
+    function updateWords(text) {
+
+        if (!text) {
+
+            heardText.innerHTML =
+                '<span class="empty-text">' +
+                'Waiting for speech...' +
+                '</span>';
+
+            return;
+
+        }
+
+        heardText.textContent =
+            text;
+
+    }
+
+
+    /* ========================================================
+       IMPORTANT CONCEPT
+    ======================================================== */
+
+    function updateTranscription(text) {
+
+        if (!text) {
+
+            transcriptionText.innerHTML =
+                '<span class="empty-text">' +
+                'Waiting for important concept...' +
+                '</span>';
+
+            return;
+
+        }
+
+        transcriptionText.textContent =
+            text;
+
+    }
+
+
+    /* ========================================================
+       VISUALIZED CONCEPT
+    ======================================================== */
+
+    function updateTopic(topic) {
+
+        if (!topic) {
+
+            topicText.innerHTML =
+                '<span class="empty-text">' +
+                'Waiting for visual concept...' +
+                '</span>';
+
+            return;
+
+        }
+
+        topicText.textContent =
+            topic;
+
+    }
+
+
+    /* ========================================================
+       VISUAL QUERY
+    ======================================================== */
+
+    function updateQuery(query) {
+
+        if (!query) {
+
+            queryText.innerHTML =
+                '<span>Waiting...</span>';
+
+            return;
+
+        }
+
+        queryText.innerHTML =
+            '<span>' +
+            escapeHtml(query) +
+            '</span>';
+
+    }
+
+
+    /* ========================================================
+       EXPLANATION
+    ======================================================== */
+
+    function updateExplanation(
+        explanation
+    ) {
+
+        if (!explanation) {
+
+            explanationText.textContent =
+                "The explanation of the visualized " +
+                "concept will appear here after " +
+                "Voice2Vision processes your speech.";
+
+            return;
+
+        }
+
+        explanationText.textContent =
+            explanation;
+
+    }
+
+
+    /* ========================================================
+       KEY POINTS
+    ======================================================== */
+
+    function updatePoints(points) {
+
+        pointsList.innerHTML = "";
+
+
+        if (
+            !points ||
+            !Array.isArray(points) ||
+            points.length === 0
+        ) {
+
+            const li =
+                document.createElement(
+                    "li"
+                );
+
+            li.textContent =
+                "No key points available yet.";
+
+            pointsList.appendChild(
+                li
+            );
+
+            return;
+
+        }
+
+
+        points.forEach(
+            function(point) {
+
+                const li =
+                    document.createElement(
+                        "li"
+                    );
+
+                li.textContent =
+                    point;
+
+                pointsList.appendChild(
+                    li
+                );
+
+            }
+        );
+
+    }
+
+
+    /* ========================================================
+       HTML ESCAPE
+    ======================================================== */
+
+    function escapeHtml(text) {
+
+        const div =
+            document.createElement(
+                "div"
+            );
+
+        div.textContent =
+            text;
+
+        return div.innerHTML;
+
+    }
+
+
+    /* ========================================================
+       ACTIVATE / DEACTIVATE
+    ======================================================== */
+
+    activateButton.addEventListener(
+        "click",
+        async function() {
+
+            const currentlyActive =
+                activateButton.classList.contains(
+                    "active"
+                );
+
+
+            /* =================================================
+               ACTIVATE
+            ================================================= */
+
+            if (!currentlyActive) {
+
+                setActiveUI(true);
+
+                statusText.textContent =
+                    "Now speak...";
+
+                listeningBars.classList.add(
+                    "visible"
+                );
+
+                heardText.innerHTML =
+                    '<span class="empty-text">' +
+                    'Listening for your words...' +
+                    '</span>';
+
+                transcriptionText.innerHTML =
+                    '<span class="empty-text">' +
+                    'Waiting for important concept...' +
+                    '</span>';
+
+                topicText.innerHTML =
+                    '<span class="empty-text">' +
+                    'Waiting for visual concept...' +
+                    '</span>';
+
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/toggle",
+                            {
+                                method: "POST"
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    if (data.active) {
+
+                        setActiveUI(true);
+
+                        statusText.textContent =
+                            "Now speak — microphone is starting...";
+
+                    } else {
+
+                        setActiveUI(false);
+
+                    }
+
+                } catch (error) {
+
+                    console.error(
+                        "Activation error:",
+                        error
+                    );
+
+                    setInactiveUI();
+
+                    setActiveUI(false);
+
+                    statusText.textContent =
+                        "Could not activate microphone.";
+
+                }
+
+            }
+
+
+            /* =================================================
+               DEACTIVATE
+            ================================================= */
+
+            else {
+
+                setActiveUI(false);
+
+                statusText.textContent =
+                    "Deactivating...";
+
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/toggle",
+                            {
+                                method: "POST"
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    if (!data.active) {
+
+                        setActiveUI(false);
+
+                        statusText.textContent =
+                            "Deactivated — microphone is inactive.";
+
+                    }
+
+                } catch (error) {
+
+                    console.error(
+                        "Deactivation error:",
+                        error
+                    );
+
+                    setActiveUI(false);
+
+                }
+
+            }
+
+        }
+    );
+
+
+    /* ========================================================
+       SERVER-SENT EVENTS
+    ======================================================== */
+
+    let eventSource = null;
+
+
+    function connectEvents() {
+
+        eventSource =
+            new EventSource(
+                "/events"
+            );
+
+
+        eventSource.onopen =
+            function() {
+
+                console.log(
+                    "Voice2Vision live event connection established."
+                );
+
+            };
+
+
+        eventSource.onmessage =
+            function(event) {
+
+                try {
+
+                    const data =
+                        JSON.parse(
+                            event.data
+                        );
+
+                    processServerState(
+                        data
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        "Invalid SSE data:",
+                        error
+                    );
+
+                }
+
+            };
+
+
+        eventSource.onerror =
+            function(error) {
+
+                console.warn(
+                    "SSE connection interrupted. Browser will retry automatically.",
+                    error
+                );
+
+            };
+
+    }
+
+
+    /* ========================================================
+       PROCESS SERVER STATE
+    ======================================================== */
+
+    function processServerState(
+        data
+    ) {
+
+
+        /* =====================================================
+           ACTIVE STATE
+        ===================================================== */
+
+        if (
+            typeof data.active ===
+            "boolean"
+        ) {
+
+            setActiveUI(
+                data.active
+            );
+
+
+            if (!data.active) {
+
+                setInactiveUI();
+
+            }
+
+        }
+
+
+        /* =====================================================
+           STATUS
+        ===================================================== */
+
+        if (data.status) {
+
+            statusText.textContent =
+                data.status;
+
+        }
+
+
+        /* =====================================================
+           COMPLETE SPEECH
+        ===================================================== */
+
+        if (data.heard) {
+
+            updateWords(
+                data.heard
+            );
+
+
+            if (
+                data.active !== false
+            ) {
+
+                statusText.textContent =
+                    "Speech received — understanding...";
+
+            }
+
+        }
+
+
+        /* =====================================================
+           IMPORTANT CONCEPT
+        ===================================================== */
+
+        if (data.transcription) {
+
+            updateTranscription(
+                data.transcription
+            );
+
+        }
+
+
+        /* =====================================================
+           VISUALIZED CONCEPT
+        ===================================================== */
+
+        if (data.topic) {
+
+            updateTopic(
+                data.topic
+            );
+
+        }
+
+
+        /* =====================================================
+           VISUAL QUERY
+
+           Only one concept/query is displayed here.
+        ===================================================== */
+
+        if (data.query) {
+
+            updateQuery(
+                data.query
+            );
+
+
+            statusText.textContent =
+                "Visual extracted — showing concept.";
+
+        }
+
+
+        /* =====================================================
+           EXPLANATION
+        ===================================================== */
+
+        if (data.explanation) {
+
+            updateExplanation(
+                data.explanation
+            );
+
+        }
+
+
+        /* =====================================================
+           KEY POINTS
+        ===================================================== */
+
+        if (
+            Array.isArray(
+                data.key_points
+            )
+        ) {
+
+            updatePoints(
+                data.key_points
+            );
+
+        }
+
+    }
+
+
+    /* ========================================================
+       INITIAL STATUS
+    ======================================================== */
+
+    async function loadInitialStatus() {
+
+        try {
+
+            const response =
+                await fetch(
+                    "/status"
+                );
+
+
+            const data =
+                await response.json();
+
+
+            setActiveUI(
+                data.active
+            );
+
+
+            if (data.active) {
+
+                statusText.textContent =
+                    "Listening... Now speak.";
+
+            } else {
+
+                setInactiveUI();
+
+            }
+
+        } catch (error) {
+
+            console.warn(
+                "Could not load initial status:",
+                error
+            );
+
+        }
+
+    }
+
+
+    /* ========================================================
+       START
+    ======================================================== */
+
+    connectEvents();
+
+    loadInitialStatus();
+
+
+</script>
+
+</body>
+</html>

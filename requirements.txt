@@ -1,0 +1,8 @@
+SpeechRecognition
+requests
+Pillow
+spacy
+google-api-python-client
+openai
+python-dotenv
+flask
